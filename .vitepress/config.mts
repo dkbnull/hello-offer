@@ -43,6 +43,9 @@ export default defineConfig({
   // README.md 仅用于 GitHub/Gitee 仓库首页，不进入站点
   srcExclude: ['README.md'],
 
+  // GitHub Pages 项目站点部署在 dkbnull.github.io/hello-offer/ 子路径下
+  base: '/hello-offer/',
+
   title: 'Hello Offer 面试题库',
   description: '全栈工程师面试八股文题库：Java、并发、Spring、MySQL、Redis、分布式、前端、DevOps',
   head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }]],
