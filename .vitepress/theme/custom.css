@@ -1,0 +1,4 @@
+/* 一级分组下的二级导航加大缩进，突出层级 */
+.VPSidebar .VPSidebarItem.level-0 > .items {
+  padding-left: 20px;
+}
