@@ -6,11 +6,14 @@ const backend = [
   ['03-并发编程', '并发编程'],
   ['04-Spring', 'Spring'],
   ['05-SpringBoot', 'Spring Boot'],
-  ['06-SpringCloud与微服务', 'Spring Cloud 与微服务'],
+  ['06-MyBatis', 'MyBatis'],
   ['07-MySQL', 'MySQL'],
   ['08-Redis', 'Redis'],
-  ['09-分布式', '分布式'],
-  ['10-网络与HTTP', '网络与 HTTP'],
+  ['09-RocketMQ', 'RocketMQ'],
+  ['10-分布式', '分布式'],
+  ['11-SpringCloud与微服务', 'Spring Cloud 与微服务'],
+  ['12-网络与HTTP', '网络与 HTTP'],
+  ['13-设计模式', '设计模式'],
 ]
 
 const frontend = [
@@ -22,7 +25,10 @@ const frontend = [
   ['06-前端工程化', '前端工程化'],
 ]
 
-const devops = [['01-DevOps-CICD-K8s', 'DevOps / CI-CD / K8s']]
+const devops = [
+  ['01-DevOps-CICD-K8s', 'DevOps / CI-CD / K8s'],
+  ['02-云原生', '云原生'],
+]
 
 const toSidebar = (dir, items) =>
   items.map(([file, title]) => ({ text: title, link: `/${dir}/${file}` }))
@@ -47,7 +53,7 @@ export default defineConfig({
   base: '/hello-offer/',
 
   title: 'Hello Offer 面试题库',
-  description: '全栈工程师面试八股文题库：Java、并发、Spring、MySQL、Redis、分布式、前端、DevOps',
+  description: '全栈工程师面试八股文题库：Java、并发、Spring、MySQL、Redis、分布式、RocketMQ、设计模式、前端、DevOps、云原生',
   head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }]],
   lang: 'zh-CN',
 

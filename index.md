@@ -13,7 +13,7 @@ hero:
 features:
   - icon: ☕
     title: 后端主线
-    details: Java 核心、JVM、并发、Spring 全家桶、MySQL、Redis、分布式与网络，共 432 题
+    details: Java 核心、JVM、并发、Spring 全家桶、MyBatis、MySQL、Redis、RocketMQ、分布式、网络、设计模式，共 501 题
     link: /backend/01-Java核心
   - icon: 🌐
     title: 前端扩展
@@ -21,6 +21,6 @@ features:
     link: /frontend/01-JavaScript与ES6
   - icon: 🛠️
     title: DevOps
-    details: Linux、Docker、K8s 核心对象、Jenkins 流水线与发布策略，共 44 题
+    details: Linux、Docker、K8s 核心对象、Jenkins 流水线、发布策略与云原生体系，共 72 题
     link: /devops/01-DevOps-CICD-K8s
 ---

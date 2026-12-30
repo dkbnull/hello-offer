@@ -10,6 +10,7 @@
 - 四、日志体系（Q32～Q38）
 - 五、SQL 优化与执行（Q39～Q45）
 - 六、架构与高可用（Q46～Q52）
+- 七、表设计与场景实战（Q53～Q54）
 
 ---
 
@@ -897,3 +898,90 @@ count(id) 要取出主键值并判断非空，比 count(*) 多工作；count(字
 
 **高频追问**
 - Redis 计数和数据库不同步怎么办？→ 接受最终一致，定时校准 + 关键操作时回查数据库。
+
+## 七、表设计与场景实战
+
+### Q53｜对一张大表执行"加索引"DDL 时，业务更新会发生什么？长耗时更新期间加索引能成功吗？　`难度 ★★★★☆`　`频率 中频`
+
+**答案速记**
+- 结论先行：MySQL 5.6+ 对加索引执行 Online DDL（`ALGORITHM=INPLACE, LOCK=NONE`），DDL 期间并发 DML 一般能正常执行；但 DDL 的开始与结束需要短暂持有 MDL 排他锁，真正的风险是 MDL 排队引发的连锁阻塞。
+- 核心机制 MDL（元数据锁）：DML 持有 MDL 读锁，DDL 需要 MDL 写锁——写锁要等所有读锁释放才能拿到，拿到写锁后新 DML 全部排队。
+- 事故模型：某长事务/未提交事务一直持有 MDL 读锁 → DDL 的 MDL 写锁拿不到 → DDL 之后排队的所有 DML 全部阻塞 → 连锁雪崩（连接堆积、锁等待超时）。
+- 回答题目场景：如果"长耗时更新"是普通 DML，Online DDL 下两者可并行，最终都会成功；如果是长事务（未提交），加索引会卡在 MDL 等待，表现为 DDL 迟迟不开始、其后所有更新被阻塞——先杀长事务，DDL 与更新都会成功。
+- DDL 成功与否：正常执行完则索引生效；中途被 kill，8.0 原子 DDL 下整体回滚，索引不生效且不留半成品。
+- 生产实践：显式声明 `ALGORITHM=INPLACE, LOCK=NONE`（不满足时直接报错拒绝执行，而不是悄悄锁表）；执行前查 `information_schema.innodb_trx` 排查长事务；低峰期操作；超大表用 gh-ost / pt-online-schema-change。
+
+**详细解析**
+Online DDL 加索引的时间线：
+1. 取 MDL 写锁（排他）→ 快速更新元数据 → 降级为 MDL 共享锁。
+2. INPLACE 阶段：扫描全表构建新索引（耗时主体），期间 DML 正常执行；并发产生的增量修改记录在 online log（受 `innodb_online_alter_log_max_size` 控制）。
+3. 结束阶段：再取 MDL 写锁，应用 online log 增量，元数据切换完成。
+
+真正的风险窗口在第 1 步与第 3 步的 MDL 写锁：哪怕只持锁 1 秒，只要前面有未提交事务卡着读锁，DDL 就无限等待，且新 DML 排在 DDL 写锁请求之后——这是"加个索引把线上更新全卡死"的经典事故。
+
+排查与防御：
+
+```sql
+-- 执行 DDL 前：确认无长事务
+SELECT trx_id, trx_started, trx_mysql_thread_id
+FROM information_schema.innodb_trx
+WHERE trx_started < NOW() - INTERVAL 60 SECOND;
+
+-- 执行时：显式声明算法与锁策略，不支持则直接报错而非阻塞降级
+ALTER TABLE orders ADD INDEX idx_user_created (user_id, created_at),
+  ALGORITHM=INPLACE, LOCK=NONE;
+```
+
+8.0 的补充特性：原子 DDL（执行失败/被 kill 自动回滚，不留半建成的索引）；`ALGORITHM=INSTANT` 适用于加列、改默认值等元数据操作，但加索引仍是 INPLACE，耗时与数据量成正比。kill 掉 INPLACE 阶段的 DDL，其回滚本身也需要时间（回放 online log），大表上同样要评估。
+
+超大表（千万/亿级）的更稳妥路径：gh-ost / pt-online-schema-change 原理是"影子表 + 全量拷贝 + binlog 增量回放 + 原子 rename"，全程可控可暂停，不依赖 MDL 窗口；代价是双倍磁盘与拷贝期间的负载。
+
+易错点：
+1. 认为 Online DDL 完全无锁——INPLACE 只是 DML 可并发，MDL 短窗口依然存在，长事务是最大隐患。
+2. 低版本（5.5）或不支持 INPLACE 的操作（如改列类型），不加 `ALGORITHM=` 显式声明时 MySQL 会自动降级为 COPY 锁表，线上直接卡死。
+3. 从库先执行、主库后执行的"错峰"操作要考虑主从延迟与数据一致性校验，不能只看单库。
+
+**高频追问**
+- 追问1：怎么实时监控 DDL 是否卡在 MDL？→ `performance_schema.metadata_locks` 或 `sys.schema_table_lock_waits` 查看锁等待链；`show processlist` 中 DDL 状态为 Waiting for table metadata lock 即卡在 MDL，顺着找持锁的长事务。
+- 追问2：kill 一个执行了 2 小时的加索引 DDL 会怎样？→ 8.0 原子 DDL 回滚到干净状态，回滚耗时与已应用增量相关，期间可能仍持锁；能等就等，要 kill 选低峰。
+- 追问3：Online DDL 期间为什么主从延迟会加大？→ DDL 在从库 SQL 线程重放（未开并行复制时单线程），几小时的 DDL 就是几小时延迟；8.0 并行复制或用 gh-ost 可缓解。
+
+### Q54｜varchar(n) 的 n 是字节还是字符？中文名字段怎么定长度与字符集？　`难度 ★★☆☆☆`　`频率 中频`
+
+**答案速记**
+- n 是"字符数"不是字节数（MySQL 4.1+），utf8mb4 下一个中文、一个 emoji、一个英文字母都算 1 个字符。
+- 存储开销按实际内容算：utf8mb4 中，常用汉字占 3 字节、生僻字/emoji 占 4 字节、英文数字占 1 字节；另有 1~2 字节长度前缀记录实际长度。
+- 上限约束：单行所有列加起来不超过 65535 字节，utf8mb4 下 varchar 理论最大约 16383 字符；InnoDB 单列索引最长 3072 字节（即 utf8mb4 约 768 字符）。
+- 字符集选型：统一 `utf8mb4`（8.0 默认），MySQL 的 utf8 是残缺实现（最多 3 字节，存不了 emoji 与部分生僻字），utf8mb4 才是完整 UTF-8；排序规则 8.0 默认 `utf8mb4_0900_ai_ci`。
+- 设计实践：名称类字段（中英文混合）`varchar(64)` / `varchar(128)` 按业务上限估算；varchar 不按 n 预分配磁盘空间，但排序等操作可能按最大长度分配内存；定长内容（MD5、手机号）用 `char`。
+
+**详细解析**
+varchar 的存储结构 = 实际内容的字节 + 长度前缀（实际长度 ≤ 255 时 1 字节，更大时 2 字节）。因此 `varchar(50)` 与 `varchar(500)` 存同样内容时磁盘占用一样，差异在：
+1. 内存：ORDER BY、临时表按定义的最大长度估算，过长定义会放大排序内存与内存临时表转磁盘的概率。
+2. 约束语义：n 是业务校验边界，过长定义让"脏数据入库报错"的时机延后。
+
+中文字段示例：
+
+```sql
+CREATE TABLE `user` (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(64) NOT NULL DEFAULT '' COMMENT '姓名（中英文）',
+  nickname VARCHAR(128) NOT NULL DEFAULT '' COMMENT '昵称（可含 emoji）',
+  UNIQUE KEY uk_name (name)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci;
+```
+
+字符集相关的事故点：
+1. 连接字符集与表字符集不一致（如 JDBC 未指定 `characterEncoding=utf8mb4`）出现乱码或"Incorrect string value"报错。
+2. utf8 列插入 emoji 直接报错或被截断（取决于 sql_mode）；utf8 → utf8mb4 的在线转换需要重建表（COPY），大表代价高，应从建表起就用 utf8mb4。
+3. 索引长度超限报错（`Specified key was too long`）：utf8mb4 下 varchar(255) 全列索引 = 1020 字节，联合索引多列累加容易触顶 3072，需要前缀索引或缩短列长。
+
+易错点：
+1. 以为 varchar(50) 只能存约 16 个中文（把字节当字符）——实际能存 50 个中文字符。
+2. `char` 与 `varchar` 混用时尾随空格与比较规则差异（char 会填充空格，取出时剥离）。
+3. `length()` 返回字节数、`char_length()` 返回字符数，校验中文长度时用错函数。
+
+**高频追问**
+- 追问1：varchar(255) 为什么常被当作"默认值"？→ 历史习惯：长度前缀在此处仍为 1 字节，且老版本 767 字节索引限制下 utf8 的 255 字符可整列索引；8.0 下已无硬约束，按业务需要定即可。
+- 追问2：utf8mb4_0900_ai_ci 与 utf8mb4_general_ci 怎么选？→ 0900 是 8.0 默认、基于 Unicode 9.0 排序更准；general_ci 更老但跨 5.7/8.0 兼容一致，老库混用时为避免 join 排序规则不一致报错，可全库统一。
+- 追问3：一张表有的列 utf8 有的 utf8mb4，join 时会怎样？→ 字符集/排序规则不一致时索引可能失效或报 "Illegal mix of collations"，需显式 convert；这就是建库时统一字符集的意义。
