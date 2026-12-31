@@ -54,7 +54,7 @@ export default defineConfig({
 
   title: 'Hello Offer 面试题库',
   description: '全栈工程师面试八股文题库：Java、并发、Spring、MySQL、Redis、分布式、RocketMQ、设计模式、前端、DevOps、云原生',
-  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }]],
+  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/hello-offer/logo.svg' }]],
   lang: 'zh-CN',
 
   themeConfig: {
