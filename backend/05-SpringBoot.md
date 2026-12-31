@@ -4,13 +4,11 @@
 
 ## 目录
 
-- 一、自动装配（Q1~Q8）
-- 二、启动流程（Q9~Q13）
-- 三、配置与外部化（Q14~Q18）
-- 四、Web 与内嵌容器（Q19~Q23）
-- 五、监控与运维（Q24~Q30）
-
----
+- 一、自动装配（8 题）
+- 二、启动流程（5 题）
+- 三、配置与外部化（5 题）
+- 四、Web 与内嵌容器（5 题）
+- 五、监控与运维（7 题）
 
 ## 一、自动装配
 
@@ -273,8 +271,6 @@ record + 构造器绑定实现不可变配置类，Spring Boot 3 的推荐写法
 - @Value 拿不到配置会怎样？→ 无默认值时启动抛 `IllegalArgumentException`（占位符无法解析）；`${key:default}` 提供默认值。
 - 两个 ConfigurationProperties 前缀相同会冲突吗？→ Bean 名冲突（同前缀不同类可同名共存会覆盖或报错），实践中保持前缀唯一，前缀即命名空间。
 
----
-
 ## 二、启动流程
 
 ### Q9｜SpringApplication.run 的执行流程？　`难度 ★★★★☆`　`频率 高频`
@@ -408,8 +404,6 @@ Ready in ...                    ← ready
 **高频追问**
 - 排除自动配置为什么能加速？→ 减少条件评估与无效 BeanDefinition 解析；更根本的是避免实例化不需要的 Bean。
 - 启动耗时怎么看哪一步最慢？→ Spring Boot 3 的 `StartupStep`（`ApplicationStartup` 默认 DefaultApplicationStartup，可换 JavaFlightRecorderStartupStep 用 JFR 分析）或简单计时插件对比 refresh 各阶段。
-
----
 
 ## 三、配置与外部化
 
@@ -573,8 +567,6 @@ K8s：   ConfigMap → env（SPRING_DATASOURCE_URL 等）
 - 如何确认线上某属性实际生效值？→ /actuator/env 查看属性链（注意该端点敏感，需限制暴露），或日志 debug 级别打印 Environment。
 - 配置中心与本地 yml 冲突时谁赢？→ 配置中心通常以更高优先级 PropertySource（first of chain）注入，具体看接入实现（Nacos 默认高于本地文件），团队需统一约定。
 
----
-
 ## 四、Web 与内嵌容器
 
 ### Q19｜内嵌 Tomcat 是如何启动的？　`难度 ★★★☆☆`　`频率 高频`
@@ -723,8 +715,6 @@ public void addResourceHandlers(ResourceHandlerRegistry registry) {
 **高频追问**
 - 静态资源与 Controller 路由冲突怎么办？→ 调整 `static-path-pattern`（如 /static/**）收窄静态映射，或给 Controller 更精确路径；默认 /** 兜底最容易被业务路径"误伤"。
 - 前后端分离项目还需要静态资源吗？→ 通常 `add-mappings=false` 关闭，减少无效兜底匹配并让 404 语义明确。
-
----
 
 ## 五、监控与运维
 

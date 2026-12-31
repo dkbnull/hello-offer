@@ -4,14 +4,12 @@
 
 ## 目录
 
-- 一、内存区域
-- 二、对象与引用
-- 三、垃圾回收
-- 四、垃圾收集器
-- 五、类加载机制
-- 六、JVM 调优与线上排查
-
----
+- 一、内存区域（8 题）
+- 二、对象与引用（6 题）
+- 三、垃圾回收（8 题）
+- 四、垃圾收集器（8 题）
+- 五、类加载机制（6 题）
+- 六、JVM 调优与线上排查（8 题）
 
 ## 一、内存区域
 
@@ -231,8 +229,6 @@ while (true) {
 - 调大 `-Xss` 能解决所有 SOE 吗？→ 不能。无限递归、循环调用等逻辑错误只是被延缓，唯一根治手段是修复代码；合理调大仅适用于调用深度确实合法偏深的场景（如深序列化）。
 - 为什么用 Error 而不是 Exception？→ 两者都表示 JVM 级别的严重故障，程序不应尝试捕获处理，与业务异常体系分开是设计上的刻意区分。
 
----
-
 ## 二、对象与引用
 
 ### Q9｜对象创建的完整流程是什么？　`难度 ★★★☆☆`　`频率 高频`
@@ -384,8 +380,6 @@ static long sum() {
 - 为什么阈值最大是 15？→ Mark Word 中分代年龄只有 4 个比特位，最大值 1111 = 15，这是对象头设计决定的硬上限。
 - 动态年龄判断为什么是"一半"？→ 对应参数 `-XX:TargetSurvivorRatio`（默认 50%）：按年龄从小到大累加对象体积，累计超过 Survivor 期望容量的年龄即为实际晋升阈值，让 Survivor 保持可轮换空间。
 - 空间分配担保是什么？→ Minor GC 前老年代需保证能容纳新生代全部对象或历次晋升的平均大小；担保失败则改为 Full GC（JDK 6u24 后规则简化，详见 Q22）。
-
----
 
 ## 三、垃圾回收
 
@@ -561,8 +555,6 @@ public class SaveSelf {
 - 为什么 Full GC 比 Minor GC 慢得多？→ 范围覆盖整堆与方法区；老年代用标记-清除/整理，需要处理跨代引用（卡表/RSet 扫描）与对象移动；停顿随堆大小增长。
 - 如何禁用显式 System.gc() 触发的 Full GC？→ `-XX:+DisableExplicitGC` 直接禁用；注意会连带影响堆外内存回收（DirectByteBuffer 依赖 System.gc 触发 Cleaner），更安全的是 `-XX:+ExplicitGCInvokesConcurrent`。
 - 元空间不足触发 Full GC 的关键字是什么？→ GC 日志中显示 `Metadata GC Threshold`；若 Full GC 后仍无法释放足够元空间，最终报 `OutOfMemoryError: Metaspace`。
-
----
 
 ## 四、垃圾收集器
 
@@ -759,8 +751,6 @@ public class SaveSelf {
 - `-Xlog:gc` 与 `-Xlog:gc*` 的区别？→ 前者只输出核心 GC 事件；后者输出 GC 相关全部标签（heap、age、ref、humongous 等）的详细日志，排查时建议用后者。
 - Allocation Failure 一定是坏事吗？→ 不是，它只是 Eden 满触发 Young GC 的常规原因；需要警惕的是它的"频率异常升高"或随之而来的 Full GC。
 
----
-
 ## 五、类加载机制
 
 ### Q31｜类的生命周期包括哪些阶段？　`难度 ★★☆☆☆`　`频率 中频`
@@ -900,8 +890,6 @@ public class NetClassLoader extends ClassLoader {
 - 未命名模块是什么？→ 不属于任何命名模块的类（classpath 上的类）自动归入未命名模块，可读取全部模块并导出所有包，保证传统应用的兼容性。
 - 为什么反射访问 JDK 内部 API 会失败？→ 模块封装规则：未开放（opens）的包禁止深层反射访问；需通过 `--add-opens java.base/java.lang=ALL-UNNAMED` 之类参数显式放行。
 - JPMS 与 OSGi 的区别？→ JPMS 是 JVM 级静态模块化（编译期/运行期解析，不做运行时热插拔）；OSGi 是应用层动态模块化，支持生命周期管理与网状类加载。
-
----
 
 ## 六、JVM 调优与线上排查
 

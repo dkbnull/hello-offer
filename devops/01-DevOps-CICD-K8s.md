@@ -2,13 +2,11 @@
 
 ## 目录
 
-- 一、Linux 与 Shell
-- 二、Docker 与容器化
-- 三、Kubernetes
-- 四、CI/CD 与 Jenkins
-- 五、监控日志与发布策略
-
----
+- 一、Linux 与 Shell（8 题）
+- 二、Docker 与容器化（10 题）
+- 三、Kubernetes（12 题）
+- 四、CI/CD 与 Jenkins（7 题）
+- 五、监控日志与发布策略（7 题）
 
 ## 一、Linux 与 Shell
 
@@ -341,8 +339,6 @@ curl -s -X POST "$WEBHOOK" -H 'Content-Type: application/json' \
 - 追问1：为什么用 `/actuator/health` 而不是 `/`？→ 首页可能因静态资源或前端路由一直返回 200，不代表后端健康；health 端点聚合了 DB、Redis 等依赖状态（可配置向下细粒度展示）。
 - 追问2：crontab 里环境变量和 PATH 与登录 shell 不同怎么办？→ 脚本内显式定义 PATH 或使用绝对路径（/usr/bin/curl），这是定时任务脚本失效的最常见原因。
 - 追问3：K8s 里的健康检查和这个脚本有什么关系？→ 思想同源：livenessProbe（失败重启容器）≈ 自动恢复，readinessProbe（失败摘流量）≈ 先止损；K8s 由 kubelet 周期执行，不需要自己写脚本。
-
----
 
 ## 二、Docker 与容器化
 
@@ -735,8 +731,6 @@ java -XX:MaxRAMPercentage=75.0 \
 - 追问1：容器内存 limit 2G，堆应设多大？→ MaxRAMPercentage=75 即约 1.5G 堆，剩余 500M 给元空间+线程栈+堆外+JIT，G1 场景可略降堆占比。
 - 追问2：退出码 137 和 143 分别代表什么？→ 137 = 128+9 被 SIGKILL（Cgroups OOMKill 或超优雅期强杀）；143 = 128+15 被 SIGTERM 正常终止，两者是排错时的第一线索。
 - 追问3：glibc 的内存问题是什么？→ glibc 的 malloc arena 按核数创建（64 核 8 arena），高并发下堆外内存虚高；可用 MALLOC_ARENA_MAX=2 或换 musl（alpine）缓解，配合 NMT（NativeMemoryTracking）排查。
-
----
 
 ## 三、Kubernetes
 
@@ -1236,8 +1230,6 @@ values.yaml 覆盖与升级策略：
 - 追问2：Helm 回滚和 Deployment rollout undo 有什么区别？→ rollout undo 只回滚 Pod 模板一个对象；helm rollback 把 Chart 内**所有资源**（含 ConfigMap、Ingress 等）恢复到该版本快照，是应用级的完整回滚。
 - 追问3：Release 元数据存在哪里？→ 集群内 Secret（type: helm.sh/release.v1，含渲染后的 manifest 与 Chart），`helm get manifest/list` 即读取这些对象，因此 Helm 3 无服务端组件。
 
----
-
 ## 四、CI/CD 与 Jenkins
 
 ### Q31｜CI/CD 的概念与价值是什么？持续集成、持续交付、持续部署如何区分？　`难度 ★★☆☆☆`　`频率 高频`
@@ -1545,8 +1537,6 @@ GitLab CI 的核心概念（对比时要点到位）：
 - 追问1：从 Jenkins 迁移到 GitLab CI 的主要工作量？→ Jenkinsfile 翻译为 .gitlab-ci.yml（脚本逻辑拆到独立脚本/镜像）、凭据迁移为 CI Variables、Agent 环境固化为 Runner executor 镜像、通知与审批流程重接。
 - 追问2：Jenkins 的"重"具体重在哪？→ 插件间兼容性（升级连锁故障）、Master 单点状态（配置全在 JENKINS_HOME）、常驻 Agent 的资源与安全治理；Pipeline as Code 后配置部分已收敛。
 - 追问3：两者能否混用？→ 常见：GitLab 只做代码托管与 MR，构建发布走 Jenkins（Webhook 触发）；或反之用 Jenkins 编排、GitLab CI 做部分子任务，用 trigger 集成。
-
----
 
 ## 五、监控日志与发布策略
 

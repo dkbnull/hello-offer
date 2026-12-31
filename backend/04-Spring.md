@@ -4,14 +4,12 @@
 
 ## 目录
 
-- 一、IoC 容器（Q1~Q8）
-- 二、Bean 生命周期与作用域（Q9~Q15）
-- 三、循环依赖（Q16~Q19）
-- 四、AOP（Q20~Q25）
-- 五、事务（Q26~Q33）
-- 六、Spring MVC 与框架扩展（Q34~Q40）
-
----
+- 一、IoC 容器（8 题）
+- 二、Bean 生命周期与作用域（7 题）
+- 三、循环依赖（4 题）
+- 四、AOP（6 题）
+- 五、事务（8 题）
+- 六、Spring MVC 与框架扩展（7 题）
 
 ## 一、IoC 容器
 
@@ -259,8 +257,6 @@ public class OrderService {
 - @Lazy 注入的代理对象是什么类型？→ CGLIB 生成，首次调用方法时通过容器 `getBean` 解析真实 Bean 再委托调用。
 - 懒加载和 Q2 中 BeanFactory 懒加载是一回事吗？→ 语义相同，只是 Spring Boot 把开关提升到了全局配置层面。
 
----
-
 ## 二、Bean 生命周期与作用域
 
 ### Q9｜描述一个 Bean 的完整生命周期　`难度 ★★★☆☆`　`频率 高频`
@@ -469,8 +465,6 @@ phase 语义：值小的先启动、后停止（关闭时逆序回滚启动顺�
 - SmartLifecycle 和 ApplicationRunner 都在启动后跑，区别？→ Runner 只在 Spring Boot 启动流程中执行一次，无停止语义；SmartLifecycle 由 LifecycleProcessor 管理，支持动态 start/stop 与容器事件联动。
 - isAutoStartup 返回 false 会怎样？→ 不参与 onRefresh 的自动启动，需要显式调用 `LifecycleProcessor#start` 或手动 `context.start()`。
 
----
-
 ## 三、循环依赖
 
 ### Q16｜什么是循环依赖？Spring 能解决哪些、不能解决哪些？　`难度 ★★☆☆☆`　`频率 高频`
@@ -585,8 +579,6 @@ public OrderService(ObjectProvider<InventoryService> inventoryProvider) {
 **高频追问**
 - @Lazy 与 Setter 循环依赖（三级缓存）哪种更可控？→ @Lazy 显式声明"这里是延迟点"，语义清晰；三级缓存方案是容器隐式行为，Spring Boot 2.6+ 已默认关闭，显式 @Lazy 更符合新版本预期。
 - @Lazy 能否解决原型 Bean 的循环依赖？→ 能在"启动期注入"层面规避，但运行期若双向递归调用依然栈溢出，本质问题仍在设计。
-
----
 
 ## 四、AOP
 
@@ -804,8 +796,6 @@ public Object around(ProceedingJoinPoint pjp, Idempotent idempotent) throws Thro
 **高频追问**
 - 切面里抛异常会怎样？→ 异常沿代理链向上传播，若外层有 @Transactional 且异常满足回滚规则则回滚事务——切面顺序与事务拦截器的叠加顺序由 @Order 决定。
 - @Transactional 和自定义切面的默认顺序？→ 事务拦截器默认 `Ordered.LOWEST_PRECEDENCE`，自定义切面不指定时也在低优先级；要控制"先鉴权再开事务"需显式设置 @Order。
-
----
 
 ## 五、事务
 
@@ -1064,8 +1054,6 @@ Spring 的 `Isolation` 枚举与标准四级一一对应，额外提供 `DEFAULT
 **高频追问**
 - 为什么不建议随意提升隔离级别？→ 隔离级别越高锁与 MVCC 版本链开销越大，并发性能下降明显；正确路径通常是"低隔离 + 乐观锁/原子 SQL"。
 - isolation 配置不生效怎么排查？→ 先确认方法是否真的新开了事务（传播行为、自调用），再看数据源是否被连接池覆盖（部分池化组件有 transactionIsolation 默认值）。
-
----
 
 ## 六、Spring MVC 与框架扩展
 

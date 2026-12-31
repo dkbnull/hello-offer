@@ -2,12 +2,10 @@
 
 ## 目录
 
-- 一、核心原理与执行流程
-- 二、缓存机制
-- 三、SQL 映射与动态 SQL
-- 四、整合与实践
-
----
+- 一、核心原理与执行流程（2 题）
+- 二、缓存机制（4 题）
+- 三、SQL 映射与动态 SQL（3 题）
+- 四、整合与实践（3 题）
 
 ## 一、核心原理与执行流程
 
@@ -91,8 +89,6 @@ public Object invoke(Object proxy, Method method, Object[] args) {
 - 为什么用 JDK 动态代理而不是 CGLIB？→ Mapper 本身就是接口，JDK 代理面向接口即可，无需生成子类，开销更小。
 - `@Param` 注解的原理是什么？→ 解析参数时由 `ParamNameResolver` 把注解值作为 key 放进 `ParamMap`，SQL 中用 `#{注解值}` 取参。
 - `Invalid bound statement (not found)` 的常见原因？→ namespace 与接口全名不一致、方法名与 id 不一致、XML 未被打包进 classpath。
-
----
 
 ## 二、缓存机制
 
@@ -244,8 +240,6 @@ XML 中的使用：
 - Redis 方案能解决集群脏读吗？→ 能解决"各节点缓存不一致"，但解决不了跨 namespace 的失效问题。
 - `flushInterval` 对 Redis 实现有意义吗？→ 有，由 `ScheduledCache` 定时调用 `clear()`，清空对应 namespace 的数据。
 
----
-
 ## 三、SQL 映射与动态 SQL
 
 ### Q7｜`#{}` 与 `${}` 有什么区别？如何防范 SQL 注入？哪些场景只能用 `${}`？　`难度 ★★★★★`　`频率 高频`
@@ -390,8 +384,6 @@ OGNL 的作用：`IfSqlNode.apply` 调用 `ExpressionEvaluator.evaluateBoolean(t
 - `association` 和 `collection` 里 `column` 属性的作用？→ 把主查询的某列值作为参数传给嵌套查询的 select 语句。
 - `fetchType` 与全局 `lazyLoadingEnabled` 谁优先？→ 局部 `fetchType` 覆盖全局配置。
 - 怎么从代码层面发现 N+1？→ 开启 SQL 日志看执行条数，或用 p6spy/datadog 等 agent 统计同型 SQL 重复次数。
-
----
 
 ## 四、整合与实践
 

@@ -12,8 +12,6 @@
 - 六、IO 与序列化（4 题）
 - 七、Java 8+ 新特性（4 题）
 
----
-
 ## 一、语言基础与面向对象
 
 ### Q1｜== 与 equals 的区别　`难度 ★★☆☆☆`　`频率 高频`
@@ -40,7 +38,7 @@
 
 **高频追问**
 - 为什么包装类禁止用 == 比较？→ 引用地址比较，缓存区间内"碰巧"相等掩盖了语义错误，阿里《Java 开发手册》明确禁止。
-- Objects.equals 的实现原理？→ `a == b \|\| (a != null && a.equals(b))`，规避调用方 NPE。
+- Objects.equals 的实现原理？→ `a == b || (a != null && a.equals(b))`，规避调用方 NPE。
 - == 相等与 equals 相等的包含关系？→ `==` 相等则 `equals` 必相等（同一对象）；`equals` 相等 `==` 不一定相等。
 
 **代码示例**
@@ -305,8 +303,6 @@ System.out.println(s3 == s3.intern());         // false（intern 返回池中已
 - 为什么这题答案不能简单说 2 个？→ 池对象创建发生在类加载阶段而非 new 执行时，若池中已存在则只有 1 个堆对象。
 - 如何用字节码验证？→ javap -v 中每个字符串字面量对应一条 LDC；new String 对应 new + dup + ldc + invokespecial。
 - 该写法有何工程警示？→ 无意义地 new String 制造冗余对象，代码规范通常直接使用字面量。
-
----
 
 ## 三、集合框架
 
@@ -677,8 +673,6 @@ emptyList 是泛型友好的单例：`public static final <T> List<T> emptyList(
 - emptyList() 与 new ArrayList<>() 的选型原则？→ 只读空值场景用 emptyList/List.of()；后续要添加元素必须用可变集合。
 - 返回 null 还是空集合？→ 空集合。null 迫使调用方判空且易触发 NPE，空集合天然支持遍历与 size。
 
----
-
 ## 四、异常体系
 
 ### Q34｜Error 与 Exception 的区别　`难度 ★★☆☆☆`　`频率 中频`
@@ -768,8 +762,6 @@ static int g() {
 - try 里 return i，finally 里 i++，返回多少？→ 返回暂存的旧值（基本类型），finally 的自增无效。
 - finally 里修改返回对象的内容呢？→ 生效：返回的是引用，finally 中对对象状态的修改调用方可见。
 - try 中 System.exit(0)，finally 还执行吗？→ 不执行，JVM 进程直接终止，这是少数确定的例外。
-
----
 
 ## 五、泛型、反射与注解
 
@@ -885,8 +877,6 @@ if (m.isAnnotationPresent(Log.class)) {
 - Spring 如何让 @Transactional 生效？→ AOP 代理拦截方法调用，读取 RUNTIME 注解决定是否开启事务，本质是"注解 + 解析器"分工。
 - 注解的默认值有什么限制？→ 只支持编译期常量：基本类型、String、枚举、Class、注解及一维数组，不支持 null。
 
----
-
 ## 六、IO 与序列化
 
 ### Q43｜BIO、NIO、AIO 的对比　`难度 ★★★☆☆`　`频率 高频`
@@ -962,8 +952,6 @@ serialVersionUID 的匹配规则：反序列化时对比流中的版本号与本
 - new Object() 到底占多少字节？→ 16 字节（压缩指针开启时：8 头 + 4 指针 + 4 填充）。
 - 对象一定分配在堆上吗？→ 常规是；JIT 逃逸分析后可标量替换（拆为局部基本量，等效栈上分配），属优化而非规范保证。
 - 压缩指针的阈值为什么是 32GB？→ 4 字节可寻址 2^32 个 8 字节块（对象按 8 对齐），即 32GB；超过必须用 8 字节指针。
-
----
 
 ## 七、Java 8+ 新特性
 
