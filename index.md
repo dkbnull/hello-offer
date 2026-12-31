@@ -4,7 +4,7 @@ layout: home
 hero:
   name: Hello Offer
   text: 面试题库
-  tagline: 后端 / 前端 / DevOps 全栈面试八股文，每题含答案速记与详细解析
+  tagline: 后端 / 前端 / DevOps / 大数据全栈面试八股文，每题含答案速记与详细解析
   actions:
     - theme: brand
       text: 开始刷题 →
@@ -23,4 +23,8 @@ features:
     title: DevOps
     details: Linux、Docker、K8s 核心对象、Jenkins 流水线、发布策略与云原生体系，共 72 题
     link: /devops/01-DevOps-CICD-K8s
+  - icon: 📊
+    title: 大数据 / 湖仓一体
+    details: Hadoop、Hive、Spark、Flink、Kafka、HBase、数据湖与 Iceberg/Hudi/Delta Lake、湖仓一体架构，共 54 题
+    link: /bigdata/01-大数据基础
 ---

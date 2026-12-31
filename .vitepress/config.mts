@@ -30,6 +30,11 @@ const devops = [
   ['02-云原生', '云原生'],
 ]
 
+const bigdata = [
+  ['01-大数据基础', '大数据基础'],
+  ['02-湖仓一体', '湖仓一体'],
+]
+
 const toSidebar = (dir, items) =>
   items.map(([file, title]) => ({ text: title, link: `/${dir}/${file}` }))
 
@@ -53,7 +58,7 @@ export default defineConfig({
   base: '/hello-offer/',
 
   title: 'Hello Offer 面试题库',
-  description: '全栈工程师面试八股文题库：Java、并发、Spring、MySQL、Redis、分布式、RocketMQ、设计模式、前端、DevOps、云原生',
+  description: '全栈工程师面试八股文题库：Java、并发、Spring、MySQL、Redis、分布式、RocketMQ、设计模式、前端、DevOps、云原生、大数据、湖仓一体',
   head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/hello-offer/logo.svg' }]],
   lang: 'zh-CN',
 
@@ -63,6 +68,7 @@ export default defineConfig({
       { text: '后端', link: '/backend/01-Java核心' },
       { text: '前端', link: '/frontend/01-JavaScript与ES6' },
       { text: 'DevOps', link: '/devops/01-DevOps-CICD-K8s' },
+      { text: '大数据', link: '/bigdata/01-大数据基础' },
       {
         text: '仓库',
         items: [
@@ -87,6 +93,11 @@ export default defineConfig({
         text: 'DevOps',
         collapsed: true,
         items: toSidebar('devops', devops),
+      },
+      {
+        text: '大数据 / 湖仓一体',
+        collapsed: true,
+        items: toSidebar('bigdata', bigdata),
       },
     ],
 

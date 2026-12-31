@@ -50,9 +50,16 @@
 | DevOps / CI-CD / K8s | [01-DevOps-CICD-K8s](devops/01-DevOps-CICD-K8s.md) | 44 | Linux、Docker、K8s 核心对象、Jenkins 流水线、发布策略 |
 | 云原生 | [02-云原生](devops/02-云原生.md) | 28 | 云原生方法论、K8s 进阶、微服务治理、Service Mesh、GitOps、可观测性 |
 
+### 大数据（bigdata/）
+
+| 专题 | 文档 | 题数 | 核心覆盖 |
+|------|------|-----:|----------|
+| 大数据基础 | [01-大数据基础](bigdata/01-大数据基础.md) | 30 | HDFS、MapReduce/YARN、Hive、Spark、Flink、Kafka、HBase |
+| 湖仓一体 | [02-湖仓一体](bigdata/02-湖仓一体.md) | 24 | 数仓分层与维度建模、数据湖、Iceberg/Hudi/Delta Lake、湖仓一体架构、数据治理 |
+
 ## 使用说明
 
 ### 目录约定
 
-- `backend/` `frontend/` `devops/`：按方向划分的专题题库，编号即建议复习顺序。
+- `backend/` `frontend/` `devops/` `bigdata/`：按方向划分的专题题库，编号即建议复习顺序。
 - 每题标注 `难度 ★~★★★★★` 与 `频率 高频/中频/低频`，优先掌握全部高频题。
